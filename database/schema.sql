@@ -1,39 +1,7 @@
--- =========================================================================
--- Proyecto: Reserva (Sistema de Reservas de Coworking)
--- Módulo: Base de Datos Relacional (MySQL)
--- Autor: Emilce Agustina Torres
--- =========================================================================
+-- Base de datos de referencia para SmartBooking Coworking (MySQL).
+-- Las tablas reales (api_usuario, api_reserva) se crean y actualizan mediante migraciones de Django:
+--   python manage.py migrate
 
--- 1. Creación de la base de datos
-CREATE DATABASE IF NOT EXISTS reserva 
-CHARACTER SET utf8mb4 
-COLLATE utf8mb4_unicode_ci;
-
--- Seleccionar la base de datos a utilizar
-USE reserva;
-
--- 2. Creación de la tabla USUARIO
-CREATE TABLE usuario (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    rol VARCHAR(50) DEFAULT 'cliente'
-) ENGINE=InnoDB;
-
--- 3. Creación de la tabla RESERVA
-CREATE TABLE reserva (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    fecha DATE NOT NULL,
-    hora_inicio TIME NOT NULL,
-    hora_fin TIME NOT NULL,
-    estado VARCHAR(50) DEFAULT 'Confirmada',
-    usuario_id INT NOT NULL,
-    
-    -- Restricción de Clave Foránea para asegurar la integridad referencial
-    CONSTRAINT fk_reserva_usuario 
-        FOREIGN KEY (usuario_id) 
-        REFERENCES usuario(id) 
-        ON DELETE CASCADE 
-        ON UPDATE CASCADE
-) ENGINE=InnoDB;
+CREATE DATABASE IF NOT EXISTS reserva
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;

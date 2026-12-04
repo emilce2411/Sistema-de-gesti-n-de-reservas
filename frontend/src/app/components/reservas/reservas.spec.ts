@@ -48,6 +48,13 @@ describe('ReservasComponent', () => {
     httpMock = TestBed.inject(HttpTestingController);
     await fixture.whenStable();
 
+    const usuariosReq = httpMock.expectOne((r) => r.url.endsWith('/usuarios/') && r.method === 'GET');
+    usuariosReq.flush([
+      { id: 2, nombre: 'Ana', email: 'ana@example.com', rol: 'cliente' },
+      { id: 3, nombre: 'Luis', email: 'luis@example.com', rol: 'cliente' },
+      { id: 9, nombre: 'Admin', email: 'admin@example.com', rol: 'admin' },
+    ]);
+
     const initReq = httpMock.expectOne((r) => r.url.endsWith('/reservas/') && r.method === 'GET');
     initReq.flush(reservasBase);
     await fixture.whenStable();
@@ -62,6 +69,7 @@ describe('ReservasComponent', () => {
     expect(component).toBeTruthy();
     expect(component.reservas.length).toBe(2);
     expect(component.reservasFiltradas.length).toBe(2);
+    expect(component.clientes.length).toBe(2);
   });
 
   it('no considera activa a las 11:00 una reserva que termina a las 11:00', () => {
@@ -74,7 +82,7 @@ describe('ReservasComponent', () => {
 
   it('muestra alerta cuando el horario se superpone con una reserva existente', () => {
     component.reservaForm.setValue({
-      cliente_nombre: 'Carlos',
+      usuario: 3,
       fecha: '2026-12-10',
       hora_inicio: '09:30',
       hora_fin: '10:30',
@@ -89,7 +97,7 @@ describe('ReservasComponent', () => {
 
   it('registra una reserva disponible y recarga el listado', async () => {
     component.reservaForm.setValue({
-      cliente_nombre: 'Marta',
+      usuario: 3,
       fecha: '2026-12-10',
       hora_inicio: '13:00',
       hora_fin: '14:00',
@@ -100,7 +108,7 @@ describe('ReservasComponent', () => {
 
     const postReq = httpMock.expectOne((r) => r.url.endsWith('/reservas/') && r.method === 'POST');
     expect(postReq.request.body).toEqual({
-      cliente_nombre: 'Marta',
+      usuario: 3,
       fecha: '2026-12-10',
       hora_inicio: '13:00:00',
       hora_fin: '14:00:00',
@@ -113,8 +121,8 @@ describe('ReservasComponent', () => {
       ...reservasBase,
       {
         id: 3,
-        usuario: 4,
-        usuario_nombre: 'Marta',
+        usuario: 3,
+        usuario_nombre: 'Luis',
         fecha: '2026-12-10',
         hora_inicio: '13:00:00',
         hora_fin: '14:00:00',
@@ -129,7 +137,7 @@ describe('ReservasComponent', () => {
 
   it('muestra mensaje de error si falla la creación en el servidor', async () => {
     component.reservaForm.setValue({
-      cliente_nombre: 'Sofia',
+      usuario: 2,
       fecha: '2026-12-11',
       hora_inicio: '10:00',
       hora_fin: '11:00',

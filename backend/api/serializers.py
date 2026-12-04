@@ -44,10 +44,10 @@ class UsuarioSerializer(serializers.ModelSerializer):
 
 class ReservaSerializer(serializers.ModelSerializer):
     usuario = serializers.PrimaryKeyRelatedField(
-        queryset=Usuario.objects.all(),
-        required=False,
-        allow_null=True
-    )
+    queryset=Usuario.objects.filter(rol='cliente'),
+    required=False,
+    allow_null=True
+)
     cliente_nombre = serializers.CharField(write_only=True, required=False, allow_blank=False)
     usuario_nombre = serializers.CharField(source='usuario.nombre', read_only=True)
 

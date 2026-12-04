@@ -94,17 +94,3 @@ Sistema-de-gesti-n-de-reservas/
 ├── requirements.txt
 └── README.md
 
-### Pasos para aplicarlo y verificarlo
-
-<Steps>
-  <Step subtitle="1 min" title="Pegá y guardá el README.md">
-    Abrí `README.md` en la raíz del proyecto, reemplazá su contenido por el bloque anterior y guardá el archivo con `Ctrl + S` en codificación UTF-8.
-    *Verificación:* La vista previa de Markdown en VS Code muestra todos los encabezados, listas y bloques de código cerrados sin mezclarse con el texto siguiente.
-  </Step>
-  <Step subtitle="1 min" title="Verificá las rutas documentadas en el repositorio">
-    Revisá que las carpetas mencionadas en **Estructura del proyecto** (`backend/api`, `database`, `frontend/src`, `img`, `requirements.txt`) coincidan con tu árbol actual.
-    *Verificación:* Cada ruta listada en el árbol existe en el proyecto sin nombres desactualizados.
-  </Step>
-</Steps>
-
-<FollowUp label="¿Querés que revisemos cómo dejar listos los diagramas en la Wiki o el merge final a main?" query="Sí, revisemos cómo organizar los diagramas en la Wiki de GitHub y hacer el merge final a main."/>

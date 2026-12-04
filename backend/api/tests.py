@@ -240,3 +240,37 @@ class SmartBookingSeguridadYReservasTests(APITestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(Usuario.objects.filter(email="corto@smartbooking.local").exists())
+
+    def test_admin_crea_reserva_asignada_al_cliente_seleccionado(self):
+         self._autenticar_como(self.token_admin)
+         resp = self.client.post(
+            "/api/reservas/",
+            {
+                "usuario": self.otro_cliente.id,
+                "fecha": self.fecha_base.isoformat(),
+                "hora_inicio": "17:00:00",
+                "hora_fin": "18:00:00",
+                "estado": "Confirmada",
+            },
+            format="json",
+        )
+
+         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+         reserva_creada = Reserva.objects.get(pk=resp.data["id"])
+         self.assertEqual(reserva_creada.usuario, self.otro_cliente)
+
+    def test_admin_no_puede_asignar_reserva_a_usuario_admin(self):
+        self._autenticar_como(self.token_admin)
+        resp = self.client.post(
+            "/api/reservas/",
+            {
+                "usuario": self.admin.id,
+                "fecha": self.fecha_base.isoformat(),
+                "hora_inicio": "18:30:00",
+                "hora_fin": "19:30:00",
+                "estado": "Confirmada",
+            },
+            format="json",
+        )
+
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)

@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService, Reserva, ReservaPayload } from '../../services/api';
+import { ApiService, Reserva, ReservaPayload, Usuario } from '../../services/api';
 
 @Component({
   selector: 'app-reservas',
@@ -13,6 +13,7 @@ import { ApiService, Reserva, ReservaPayload } from '../../services/api';
 export class ReservasComponent implements OnInit {
   reservas: Reserva[] = [];
   reservasFiltradas: Reserva[] = [];
+  clientes: Usuario[] = [];
   reservaForm: FormGroup;
   filtroForm: FormGroup;
   editandoId: number | null = null;
@@ -42,12 +43,12 @@ export class ReservasComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) {
     this.reservaForm = this.fb.group({
-      cliente_nombre: ['', [Validators.required, Validators.minLength(2)]],
-      fecha: ['', [Validators.required]],
-      hora_inicio: ['', [Validators.required]],
-      hora_fin: ['', [Validators.required]],
-      estado: ['Confirmada']
-    });
+  usuario: ['', [Validators.required]],
+  fecha: ['', [Validators.required]],
+  hora_inicio: ['', [Validators.required]],
+  hora_fin: ['', [Validators.required]],
+  estado: ['Confirmada']
+});
 
     this.filtroForm = this.fb.group({
       hora: [''],
@@ -65,6 +66,7 @@ export class ReservasComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarReservas();
+    this.cargarClientes();
   }
 
   cargarReservas(): void {
@@ -80,6 +82,21 @@ export class ReservasComponent implements OnInit {
       }
     });
   }
+
+  cargarClientes(): void {
+  this.apiService.getUsuarios().subscribe({
+    next: (usuarios) => {
+      this.clientes = usuarios.filter(
+        (usuario) => usuario.rol === 'cliente' && usuario.id !== undefined
+      );
+      this.cdr.markForCheck();
+    },
+    error: () => {
+      this.mensajeError = 'No se pudieron cargar los clientes.';
+      this.cdr.markForCheck();
+    }
+  });
+}
 
   aplicarFiltros(): void {
     const { hora, dia, mes, anio } = this.filtroForm.value;
@@ -150,13 +167,19 @@ export class ReservasComponent implements OnInit {
 
     if (this.reservaForm.invalid) {
       this.reservaForm.markAllAsTouched();
-      this.mensajeError = 'Completa el nombre del cliente, la fecha y las horas de ingreso y egreso.';
+      this.mensajeError = 'Selecciona un cliente y completa la fecha y las horas de ingreso y egreso.';
       return;
     }
 
     const raw = this.reservaForm.value;
+    const clienteId = Number(raw.usuario);
+    if (!Number.isInteger(clienteId) || clienteId <= 0) {
+      this.mensajeError = 'Selecciona un cliente registrado.';
+      return;
+    }
+
     const payload: ReservaPayload = {
-      cliente_nombre: raw.cliente_nombre.trim(),
+      usuario: clienteId,
       fecha: raw.fecha,
       hora_inicio: this.normalizarHora(raw.hora_inicio),
       hora_fin: this.normalizarHora(raw.hora_fin),
@@ -244,7 +267,7 @@ export class ReservasComponent implements OnInit {
     this.editandoId = reserva.id ?? null;
 
     this.reservaForm.patchValue({
-      cliente_nombre: reserva.usuario_nombre || '',
+      usuario: reserva.usuario ?? '',
       fecha: reserva.fecha,
       hora_inicio: reserva.hora_inicio.slice(0, 5),
       hora_fin: reserva.hora_fin.slice(0, 5),
@@ -284,7 +307,7 @@ export class ReservasComponent implements OnInit {
 
   private resetFormulario(): void {
     this.reservaForm.reset({
-      cliente_nombre: '',
+      usuario: '',
       fecha: '',
       hora_inicio: '',
       hora_fin: '',

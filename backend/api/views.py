@@ -1,13 +1,20 @@
 from datetime import date, time
 from django.contrib.auth.hashers import check_password
 from django.db import DatabaseError
+from django.db.models.deletion import ProtectedError
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated, BasePermission
 from rest_framework.response import Response
 from .models import Usuario, Reserva, TokenUsuario
 from .serializers import UsuarioSerializer, ReservaSerializer
+
+
+class UsuarioConReservasError(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = 'No se puede eliminar el usuario porque tiene reservas asociadas.'
+    default_code = 'usuario_con_reservas'
 
 
 class EsAdmin(BasePermission):
@@ -90,6 +97,12 @@ class UsuarioViewSet(viewsets.ModelViewSet):
             serializer.validated_data.pop('rol', None)
         serializer.save()
 
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError as exc:
+            raise UsuarioConReservasError() from exc
+
 class ReservaViewSet(viewsets.ModelViewSet):
     serializer_class = ReservaSerializer
 
@@ -147,11 +160,15 @@ class ReservaViewSet(viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        user = self.request.user
-        if getattr(user, 'rol', None) == 'admin' and serializer.validated_data.get('usuario'):
-            serializer.save()
-        else:
-            serializer.save(usuario=user)
+      user = self.request.user
+      tiene_destinatario = bool(
+        serializer.validated_data.get('usuario')
+        or serializer.validated_data.get('cliente_nombre')
+    )
+      if getattr(user, 'rol', None) == 'admin' and tiene_destinatario:
+        serializer.save()
+      else:
+        serializer.save(usuario=user)
 
     def handle_exception(self, exc):
         if isinstance(exc, DatabaseError):

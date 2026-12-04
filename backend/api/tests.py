@@ -77,6 +77,16 @@ class SmartBookingSeguridadYReservasTests(APITestCase):
         self.assertEqual(resp.data["usuario"]["email"], "emilce@smartbooking.local")
         self.assertNotIn("password", resp.data["usuario"])
 
+    def test_login_con_credenciales_incorrectas_falla(self):
+        self.client.credentials()
+        resp = self.client.post(
+            "/api/usuarios/login/",
+            {"email": "emilce@smartbooking.local", "password": "ClaveEquivocada999!"},
+            format="json",
+        )
+        self.assertIn(resp.status_code, [status.HTTP_400_BAD_REQUEST, status.HTTP_401_UNAUTHORIZED])
+        self.assertFalse(isinstance(resp.data, dict) and "token" in resp.data)
+
     def test_registro_publico_siempre_asigna_rol_cliente(self):
         self.client.credentials()
         resp = self.client.post(
@@ -131,6 +141,16 @@ class SmartBookingSeguridadYReservasTests(APITestCase):
         self.assertEqual(resp_patch.status_code, status.HTTP_200_OK)
         self.otro_cliente.refresh_from_db()
         self.assertEqual(self.otro_cliente.rol, "admin")
+
+    def test_admin_no_puede_eliminar_usuario_con_reservas(self):
+        self._autenticar_como(self.token_admin)
+
+        resp = self.client.delete(f"/api/usuarios/{self.cliente.id}/")
+
+        self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn("reservas asociadas", resp.data["detail"])
+        self.assertTrue(Usuario.objects.filter(pk=self.cliente.pk).exists())
+        self.assertTrue(Reserva.objects.filter(pk=self.reserva_cliente.pk).exists())
 
     def test_cliente_solo_ve_sus_reservas_y_no_puede_modificar_ajenas(self):
         self._autenticar_como(self.token_cliente)
@@ -204,3 +224,19 @@ class SmartBookingSeguridadYReservasTests(APITestCase):
             },
         )
         self.assertEqual(resp_invalido.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registro_rechaza_password_corta(self):
+        self.client.credentials()
+        resp = self.client.post(
+            "/api/usuarios/",
+            {
+                "nombre": "Usuario Corto",
+                "email": "corto@smartbooking.local",
+                "telefono": "3511000088",
+                "password": "1234",
+                "rol": "cliente",
+            },
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Usuario.objects.filter(email="corto@smartbooking.local").exists())

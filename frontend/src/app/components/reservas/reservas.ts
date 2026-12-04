@@ -107,7 +107,7 @@ export class ReservasComponent implements OnInit {
       if (horaFiltro) {
         const inicio = this.normalizarHora(r.hora_inicio);
         const fin = this.normalizarHora(r.hora_fin);
-        if (!(horaFiltro >= inicio && horaFiltro <= fin)) {
+        if (!(horaFiltro >= inicio && horaFiltro < fin)) {
           return false;
         }
       }

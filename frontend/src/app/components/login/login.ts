@@ -67,7 +67,9 @@ export class LoginComponent {
       },
       error: (err) => {
         this.cargando = false;
-        this.errorLogin = err?.error?.error || 'Usuario o contraseña incorrectos.';
+        this.errorLogin = err?.status === 0
+          ? 'No se pudo conectar con el servidor. Verifica que el backend esté en ejecución.'
+          : err?.error?.error || 'Usuario o contraseña incorrectos.';
         this.cdr.markForCheck();
       }
     });

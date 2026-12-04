@@ -27,7 +27,7 @@ export class RegistroComponent {
       nombre: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
       telefono: [''],
-      password: ['', [Validators.required, Validators.minLength(4)]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
       rol: ['cliente', [Validators.required]]
     });
   }
@@ -54,7 +54,9 @@ export class RegistroComponent {
       error: (err) => {
         this.guardando = false;
         this.errorRegistro =
-          err?.error?.email?.[0] || 'No se pudo completar el registro. Verifica los datos.';
+          err?.error?.password?.[0] ||
+          err?.error?.email?.[0] ||
+          'No se pudo completar el registro. Verifica los datos.';
         this.cdr.markForCheck();
       }
     });

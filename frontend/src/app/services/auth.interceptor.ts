@@ -9,18 +9,27 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const token = authService.getToken();
 
-  const authReq = token
-    ? req.clone({
-        setHeaders: {
-          Authorization: `Token ${token}`
-        }
-      })
-    : req;
+  const esRutaAuth =
+    req.url.includes('/login') ||
+    req.url.includes('/registro') ||
+    (req.url.includes('/usuarios') && req.method === 'POST');
+
+  const authReq =
+    token && !esRutaAuth
+      ? req.clone({
+          setHeaders: {
+            Authorization: `Token ${token}`,
+          },
+        })
+      : req;
 
   return next(authReq).pipe(
     catchError((error: unknown) => {
-      const esRutaAuth = req.url.includes('/login') || req.url.includes('/registro');
-      if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403) && !esRutaAuth) {
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        !esRutaAuth
+      ) {
         authService.cerrarSesion();
         router.navigate(['/login']);
       }

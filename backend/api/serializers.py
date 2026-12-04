@@ -10,9 +10,20 @@ class UsuarioSerializer(serializers.ModelSerializer):
         fields = ['id', 'nombre', 'email', 'telefono', 'password', 'rol']
         extra_kwargs = {'password': {'write_only': True}}
 
+    def validate_password(self, value):
+        if len(value or '') < 8:
+            raise serializers.ValidationError('La contraseña debe tener al menos 8 caracteres.')
+        return value
+
     def create(self, validated_data):
+        request = self.context.get('request')
+        usuario_solicitante = getattr(request, 'user', None)
+        es_admin = getattr(usuario_solicitante, 'rol', None) == 'admin'
+
+        if not es_admin:
+            validated_data['rol'] = 'cliente'
+
         validated_data['password'] = make_password(validated_data['password'])
-        validated_data['rol'] = 'cliente'  # evita registro público como admin
         return super().create(validated_data)
 
     def update(self, instance, validated_data):

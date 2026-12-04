@@ -1,6 +1,5 @@
--- Base de datos de referencia para SmartBooking Coworking (MySQL).
--- Las tablas reales (api_usuario, api_reserva) se crean y actualizan mediante migraciones de Django:
---   python manage.py migrate
+-- Base de datos para SmartBooking Coworking
+-- Las tablas y restricciones son administradas por las migraciones de Django (python manage.py migrate).
 
 CREATE DATABASE IF NOT EXISTS reserva
   CHARACTER SET utf8mb4

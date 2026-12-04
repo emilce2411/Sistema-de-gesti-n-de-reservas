@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, Usuario } from '../../services/api';
@@ -13,6 +13,7 @@ import { AuthService } from '../../services/auth';
 export class UsuariosAdminComponent implements OnInit {
   private readonly apiService = inject(ApiService);
   private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   usuarios: Usuario[] = [];
   rolesSeleccionados: Record<number, 'cliente' | 'admin'> = {};
@@ -39,10 +40,12 @@ export class UsuariosAdminComponent implements OnInit {
           }
         }
         this.cargando = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.cargando = false;
         this.mensajeError = err?.error?.error || err?.error?.detail || 'No se pudieron cargar los usuarios.';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -62,11 +65,13 @@ export class UsuariosAdminComponent implements OnInit {
         this.rolesSeleccionados[usuario.id!] = actualizado.rol === 'admin' ? 'admin' : 'cliente';
         this.guardandoId = null;
         this.mensajeExito = `Rol de ${usuario.nombre} actualizado a "${actualizado.rol}".`;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.guardandoId = null;
         this.rolesSeleccionados[usuario.id!] = usuario.rol === 'admin' ? 'admin' : 'cliente';
         this.mensajeError = err?.error?.error || err?.error?.detail || 'No se pudo actualizar el rol.';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -90,10 +95,12 @@ export class UsuariosAdminComponent implements OnInit {
         this.usuarios = this.usuarios.filter((u) => u.id !== usuario.id);
         this.guardandoId = null;
         this.mensajeExito = `Usuario ${usuario.nombre} eliminado.`;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.guardandoId = null;
         this.mensajeError = err?.error?.error || err?.error?.detail || 'No se pudo eliminar el usuario.';
+        this.cdr.markForCheck();
       }
     });
   }

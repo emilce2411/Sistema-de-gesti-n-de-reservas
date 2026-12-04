@@ -24,7 +24,7 @@ class Reserva(models.Model):
         ('Confirmada', 'Confirmada'),
         ('Cancelada', 'Cancelada'),
     ]
-    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='reservas')
+    usuario = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name='reservas')
     fecha = models.DateField()
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()

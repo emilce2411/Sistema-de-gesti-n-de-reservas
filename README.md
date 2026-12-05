@@ -22,22 +22,16 @@ python manage.py check
 python manage.py migrate
 python manage.py test
 Ejecución del proyecto
+
 Backend
-Bash
-
-
 cd backend
 python manage.py runserver
+
 Frontend
-Bash
-
-
 cd frontend
 npm install
 npm start
 Para compilar la versión de producción:
-
-Bash
 
 
 npm run build
@@ -50,8 +44,6 @@ La primera cuenta con rol admin debe crearse o promoverse desde la consola de Dj
 Abre una terminal en la carpeta backend/ y activa tu entorno virtual (venv).
 
 Ejecuta el siguiente comando en manage.py shell para crear un usuario administrador o promover una cuenta existente a rol="admin":
-
-Bash
 
 
 python manage.py shell -c "from django.contrib.auth.hashers import make_password; from api.models import Usuario; u, created = Usuario.objects.get_or_create(email='admin@smartbooking.local', defaults={'nombre': 'Admin Coworking', 'telefono': '3511000001', 'password': make_password('AdminPass123!'), 'rol': 'admin'}); u.rol = 'admin'; u.save(update_fields=['rol']); print('Admin listo:', u.email, u.rol)"
@@ -93,4 +85,3 @@ Sistema-de-gesti-n-de-reservas/
 ├── img/
 ├── requirements.txt
 └── README.md
-

@@ -26,5 +26,6 @@ Thumbs.db
 .idea/
 
 notas/
-context.md
-rules.md
+CONTEXT.md
+RULES.md
+.env/

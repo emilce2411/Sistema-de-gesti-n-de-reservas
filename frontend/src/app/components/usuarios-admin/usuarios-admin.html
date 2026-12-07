@@ -1,0 +1,149 @@
+<div class="container py-3 py-md-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h2 class="h4 mb-1">Gestión de usuarios</h2>
+      <p class="text-muted small mb-0">Administra roles y cuentas registradas en SmartBooking Coworking.</p>
+    </div>
+    <div class="d-grid d-sm-block">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        (click)="cargarUsuarios()"
+        [disabled]="cargando"
+      >
+        Actualizar lista
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="mensajeExito" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ mensajeExito }}
+    <button type="button" class="btn-close" (click)="mensajeExito = ''" aria-label="Cerrar"></button>
+  </div>
+
+  <div *ngIf="mensajeError" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ mensajeError }}
+    <button type="button" class="btn-close" (click)="mensajeError = ''" aria-label="Cerrar"></button>
+  </div>
+
+  <div *ngIf="cargando" class="text-center py-4">
+    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+    <span>Cargando usuarios...</span>
+  </div>
+
+  <div *ngIf="!cargando && usuarios.length === 0" class="alert alert-info">
+    No hay usuarios registrados para mostrar.
+  </div>
+
+  <!-- Vista en tarjetas para móviles -->
+  <div *ngIf="!cargando && usuarios.length > 0" class="d-md-none d-flex flex-column gap-2">
+    <div *ngFor="let usuario of usuarios" class="card shadow-sm">
+      <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div class="min-w-0">
+            <h3 class="h6 mb-0 text-break fw-semibold">
+              {{ usuario.nombre }}
+              <span *ngIf="esUsuarioActual(usuario)" class="badge bg-secondary ms-1">Tú</span>
+            </h3>
+            <div class="text-muted small text-break">{{ usuario.email }}</div>
+          </div>
+          <span class="badge bg-light text-dark border text-nowrap">#{{ usuario.id }}</span>
+        </div>
+
+        <div class="small text-muted mb-3 text-break">
+          Teléfono: {{ usuario.telefono || '-' }}
+        </div>
+
+        <div *ngIf="usuario.id !== undefined" class="mb-3">
+          <label class="form-label small fw-medium mb-1" [for]="'rol-movil-' + usuario.id">Rol</label>
+          <select
+            [id]="'rol-movil-' + usuario.id"
+            class="form-select"
+            [(ngModel)]="rolesSeleccionados[usuario.id]"
+            [disabled]="guardandoId === usuario.id || esUsuarioActual(usuario)"
+          >
+            <option value="cliente">cliente</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <button
+            type="button"
+            class="btn btn-primary btn-sm flex-fill"
+            (click)="cambiarRol(usuario)"
+            [disabled]="usuario.id === undefined || guardandoId === usuario.id || esUsuarioActual(usuario) || rolesSeleccionados[usuario.id] === usuario.rol"
+          >
+            Guardar rol
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm flex-fill"
+            (click)="eliminarUsuario(usuario)"
+            [disabled]="usuario.id === undefined || guardandoId === usuario.id || esUsuarioActual(usuario)"
+          >
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista en tabla para escritorio -->
+  <div *ngIf="!cargando && usuarios.length > 0" class="d-none d-md-block table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Rol</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuarios">
+          <td class="text-break">{{ usuario.id }}</td>
+          <td class="text-break fw-medium">
+            {{ usuario.nombre }}
+            <span *ngIf="esUsuarioActual(usuario)" class="badge bg-secondary ms-1">Tú</span>
+          </td>
+          <td class="text-break">{{ usuario.email }}</td>
+          <td class="text-break">{{ usuario.telefono || '-' }}</td>
+          <td>
+            <select
+              *ngIf="usuario.id !== undefined"
+              class="form-select form-select-sm w-auto d-inline-block"
+              [(ngModel)]="rolesSeleccionados[usuario.id]"
+              [disabled]="guardandoId === usuario.id || esUsuarioActual(usuario)"
+            >
+              <option value="cliente">cliente</option>
+              <option value="admin">admin</option>
+            </select>
+          </td>
+          <td class="text-end">
+            <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="cambiarRol(usuario)"
+                [disabled]="usuario.id === undefined || guardandoId === usuario.id || esUsuarioActual(usuario) || rolesSeleccionados[usuario.id] === usuario.rol"
+              >
+                Guardar rol
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                (click)="eliminarUsuario(usuario)"
+                [disabled]="usuario.id === undefined || guardandoId === usuario.id || esUsuarioActual(usuario)"
+              >
+                Eliminar
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>s

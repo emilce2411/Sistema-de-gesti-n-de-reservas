@@ -22,6 +22,7 @@ python manage.py check
 python manage.py migrate
 python manage.py test
 Ejecución del proyecto
+<<<<<<< HEAD
 Backend
 Bash
 
@@ -32,13 +33,24 @@ Frontend
 Bash
 
 
+=======
+
+Backend
+cd backend
+python manage.py runserver
+
+Frontend
+>>>>>>> develop
 cd frontend
 npm install
 npm start
 Para compilar la versión de producción:
 
+<<<<<<< HEAD
 Bash
 
+=======
+>>>>>>> develop
 
 npm run build
 Cuenta administrativa inicial y control de roles
@@ -51,8 +63,11 @@ Abre una terminal en la carpeta backend/ y activa tu entorno virtual (venv).
 
 Ejecuta el siguiente comando en manage.py shell para crear un usuario administrador o promover una cuenta existente a rol="admin":
 
+<<<<<<< HEAD
 Bash
 
+=======
+>>>>>>> develop
 
 python manage.py shell -c "from django.contrib.auth.hashers import make_password; from api.models import Usuario; u, created = Usuario.objects.get_or_create(email='admin@smartbooking.local', defaults={'nombre': 'Admin Coworking', 'telefono': '3511000001', 'password': make_password('AdminPass123!'), 'rol': 'admin'}); u.rol = 'admin'; u.save(update_fields=['rol']); print('Admin listo:', u.email, u.rol)"
 Verificación del funcionamiento
@@ -92,6 +107,7 @@ Sistema-de-gesti-n-de-reservas/
 │       └── environments/
 ├── img/
 ├── requirements.txt
+<<<<<<< HEAD
 └── README.md
 
 ### Pasos para aplicarlo y verificarlo
@@ -108,3 +124,6 @@ Sistema-de-gesti-n-de-reservas/
 </Steps>
 
 <FollowUp label="¿Querés que revisemos cómo dejar listos los diagramas en la Wiki o el merge final a main?" query="Sí, revisemos cómo organizar los diagramas en la Wiki de GitHub y hacer el merge final a main."/>
+=======
+└── README.md
+>>>>>>> develop

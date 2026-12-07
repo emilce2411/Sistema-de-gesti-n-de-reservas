@@ -1,0 +1,76 @@
+<nav class="navbar navbar-dark bg-dark px-3">
+  <div class="container-fluid px-0">
+    <a
+      class="navbar-brand fw-semibold text-truncate me-2"
+      [routerLink]="authService.estaLogueado() ? (authService.esAdmin() ? '/reservas' : '/usuario') : '/login'"
+      (click)="cerrarMenu()"
+    >
+      SmartBooking Coworking
+    </a>
+
+    <button
+      type="button"
+      class="navbar-toggler"
+      aria-label="Abrir menú"
+      [attr.aria-expanded]="menuAbierto"
+      (click)="alternarMenu()"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse mt-2" [class.show]="menuAbierto">
+      <div class="d-flex flex-column align-items-stretch gap-2 pt-2 border-top border-secondary">
+        <ng-container *ngIf="!authService.estaLogueado(); else sesionIniciada">
+          <a
+            routerLink="/login"
+            class="btn btn-sm btn-outline-light w-100 text-nowrap"
+            (click)="cerrarMenu()"
+          >
+            Iniciar sesión
+          </a>
+          <a
+            routerLink="/registro"
+            class="btn btn-sm btn-primary w-100 text-nowrap"
+            (click)="cerrarMenu()"
+          >
+            Registrarse
+          </a>
+        </ng-container>
+
+        <ng-template #sesionIniciada>
+          <ng-container *ngIf="authService.esAdmin()">
+            <a
+              routerLink="/reservas"
+              class="btn btn-outline-light btn-sm w-100 text-nowrap"
+              (click)="cerrarMenu()"
+            >
+              Gestionar reservas
+            </a>
+            <a
+              routerLink="/usuarios"
+              class="btn btn-outline-info btn-sm w-100 text-nowrap"
+              (click)="cerrarMenu()"
+            >
+              Gestionar usuarios
+            </a>
+          </ng-container>
+
+          <span class="text-light small text-break">
+            {{ authService.getUsuarioActual()?.nombre }}
+            ({{ authService.esAdmin() ? 'Administrador' : 'Usuario' }})
+          </span>
+
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-warning w-100 text-nowrap"
+            (click)="salir()"
+          >
+            Cerrar sesión
+          </button>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<router-outlet></router-outlet>
